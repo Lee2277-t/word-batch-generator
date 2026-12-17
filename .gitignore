@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+.env
+.env.*
+
+# Build artifacts and local release packages
+build/
+dist/
+release/
+*.spec
+*.exe
+*.zip
+
+# Local-only private regression tests (reference client data outside this repo)
+tests/test_local_only_real_data.py
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
