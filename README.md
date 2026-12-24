@@ -1,5 +1,7 @@
 # Word 模板批量生成工具（离线全功能版）
 
+**中文** · [English](README.en.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Lee2277-t/word-batch-generator)](https://github.com/Lee2277-t/word-batch-generator/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)](https://github.com/Lee2277-t/word-batch-generator/releases/latest)
