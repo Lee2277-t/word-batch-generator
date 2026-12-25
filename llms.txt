@@ -1,0 +1,9 @@
+# word-batch-generator
+
+> Offline Python tool for batch-generating Word/PDF documents from a `.docx` template and an Excel table while preserving original formatting, plus mail-merge print and PDF export. Includes CLI (`cli.py`), GUI (`gui.py`), and core (`core.py`).
+
+## Entrypoints
+
+- CLI: `python cli.py --help`
+- GUI: `python gui.py` (or `启动工具.bat` on Windows)
+- Tests: `python -m pytest`
