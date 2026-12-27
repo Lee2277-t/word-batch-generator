@@ -825,7 +825,9 @@ def load_excel_data(
         sheet_names = list(wb.sheetnames)
         if not sheet_names:
             raise ValueError("Excel 文件中没有任何工作表")
-        if sheet_name and sheet_name in wb.sheetnames:
+        if sheet_name:
+            if sheet_name not in sheet_names:
+                raise ValueError(f"Excel 工作表不存在：{sheet_name}")
             ws = wb[sheet_name]
             active_sheet = sheet_name
         else:
@@ -854,11 +856,19 @@ def load_excel_data(
         headers: List[str] = []
         col_to_header: Dict[int, str] = {}
         seen_counts: Dict[str, int] = {}
+        reserved = set(raw_headers.values())
+        used = set()
         for c in col_indices:
             base = raw_headers[c]
             cnt = seen_counts.get(base, 0) + 1
+            unique_name = base
+            if cnt > 1:
+                unique_name = f"{base}({cnt})"
+                while unique_name in reserved or unique_name in used:
+                    cnt += 1
+                    unique_name = f"{base}({cnt})"
             seen_counts[base] = cnt
-            unique_name = base if cnt == 1 else f"{base}({cnt})"
+            used.add(unique_name)
             headers.append(unique_name)
             col_to_header[c] = unique_name
 

@@ -445,6 +445,38 @@ class TestFormatValue(unittest.TestCase):
         self.assertEqual(core.format_value("  正常  ", "text_or_wu"), "正常")
 
 
+class TestExcelHeaderIntegrity(unittest.TestCase):
+    def test_reserved_duplicate_header_names_keep_every_value(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "synthetic.xlsx"
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.append(["name", "name", "name(2)", "name"])
+            ws.append(["FIRST", "SECOND", "LITERAL", "THIRD"])
+            wb.save(path)
+            data = core.load_excel_data(str(path))
+            self.assertEqual(data.headers, ["name", "name(3)", "name(2)", "name(4)"])
+            self.assertEqual(list(data.rows[0].values.values()), ["FIRST", "SECOND", "LITERAL", "THIRD"])
+            self.assertEqual(list(data.rows[0].display_values.values()), ["FIRST", "SECOND", "LITERAL", "THIRD"])
+
+    def test_named_sheet_typo_does_not_silently_use_active_sheet(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "synthetic.xlsx"
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.title = "Active"
+            ws.append(["name"])
+            ws.append(["ACTIVE"])
+            second = wb.create_sheet("Other")
+            second.append(["name"])
+            second.append(["OTHER"])
+            wb.save(path)
+            self.assertEqual(core.load_excel_data(str(path)).rows[0].values["name"], "ACTIVE")
+            self.assertEqual(core.load_excel_data(str(path), sheet_name="Other").rows[0].values["name"], "OTHER")
+            with self.assertRaisesRegex(ValueError, "工作表不存在"):
+                core.load_excel_data(str(path), sheet_name="Typo")
+
+
 class TestExcelAndBatchGeneration(unittest.TestCase):
     """场景 3：Excel 隐藏行筛选、勾选行子集、按列分文件夹、重名顺延与非法字符清理。"""
 
